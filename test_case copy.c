@@ -24,6 +24,7 @@ char namaFileRekap[50];
 int pilihan;
 
 //Deklarasi Modular
+bool validNama(const char nama[]);
 bool validLayanan(int kodeLayanan);
 bool validBerat(float berat);
 int getTarifLayanan(int kodeLayanan);
@@ -54,7 +55,7 @@ bool validLayanan(int kodeLayanan) {
 }
 
 bool validBerat(float berat) {
-    return (berat > 0);
+    return (berat > 0.0f);
 }
 
 int getTarifLayanan(int kodeLayanan) {
