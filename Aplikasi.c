@@ -8,7 +8,7 @@
 /* =========================================================================
    KAMUS GLOBAL
    ========================================================================= */
-const int MAX 999;
+const int MAX = 999;
 
 typedef struct {
     char ID[5];         // Maks. 4 karakter + '\0' (contoh: L001)
@@ -176,6 +176,7 @@ int main() {
     int N;
     Transaksi data[MAX];
     tanggal date;
+    int pilihan;
     int jumlahTransaksi;
     int jumlahTransaksiBelumSelesai;
     float totalBerat;
@@ -185,7 +186,7 @@ int main() {
     int totalPendapatanQRIS;
 
     // 1. Sinkronisasi tanggal sistem saat aplikasi dijalankan
-    generateTanggal(tanggal);
+    generateTanggal(date);
 
     // 2. Pemeriksaan dan pemuatan file aktif (data_laundry.txt)
     if (cariFile() == true) {
@@ -196,9 +197,7 @@ int main() {
 
     // 3. Perulangan utama dasbor dan navigasi menu
     do {
-        tampilkanDasboard();
-        printf("Choose : ");
-        scanf("%d", &pilihan);
+        tampilkanDasboard(&pilihan);
 
         if (pilihan == 1) {
             menuUtama(data, N);            // Menampilkan Menu Utama (daftar seluruh transaksi)
@@ -217,14 +216,14 @@ int main() {
         } else if (pilihan == 8) {
             exitProgram(date, 
                 jumlahTransaksi,
-                jumlahBelumSelesai,
+                jumlahTransaksiBelumSelesai,
                 totalBerat,
-                jumlahTransaksiDiskonumlahDiskon,
+                jumlahTransaksiDiskon,
                 totalPendapatan,
                 totalPendapatanTunai,
                 totalPendapatanQRIS,
                 data,
-                n);            
+                N);            
         } 
     } while (pilihan != 8);
 
@@ -386,8 +385,8 @@ void inputPilihanMenu(int *PilihanMenu) {
    
     while (!validasi) {
         printf("Pilih Menu (1-8): ");
-        hasilScan = scanf("%d", Menu);
-        validasi = validasiPilihanMenu(hasilScan, hasilScan==1 ? *Menu : 0);
+        hasilScan = scanf("%d", PilihanMenu);
+        validasi = validasiPilihanMenu(hasilScan, hasilScan == 1 ? *PilihanMenu : 0);
         
         if (!validasi) {
             if (hasilScan != 1) {
@@ -414,7 +413,7 @@ bool validasiPilihanMenu(int keberhasilanInput, int PilihanMenu) {
     if (keberhasilanInput != 1){
         return false;
     }
-    if (Menu < 1 || Menu > 8){
+    if (PilihanMenu < 1 || PilihanMenu > 8){
         return false;
     } 
     return true;
@@ -615,9 +614,9 @@ void printLayanan( Transaksi T[], int n, int kodeLayanan){
     int angka; //untuk menyimpan nilai data[i].biayaAkhir supaya tidak mengubah data di array setelah dilakukan operasi
     char pilihLayanan[13];
 
-    if(pilih == 1){
+    if(kodeLayanan == 1){
         strcpy(pilihLayanan, "Cuci Kering");
-    } else if (pilih == 2){
+    } else if (kodeLayanan == 2){
         strcpy(pilihLayanan, "Cuci Setrika");
     } else {
         strcpy(pilihLayanan, "Express");
@@ -709,7 +708,7 @@ void printTransaksiBelumDiproses( Transaksi T[], int n){
             printf("%*s", banyakSpasi, " ");
 
             printf("%s", T[i].layanan);
-            banyakSpasi = 15 - strlen(data[i].layanan);
+            banyakSpasi = 15 - strlen(T[i].layanan);
             printf("%*s", banyakSpasi, " ");
 
             printf("%d kg      ", T[i].berat);
