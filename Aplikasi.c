@@ -8,7 +8,7 @@
 /* =========================================================================
    KAMUS GLOBAL
    ========================================================================= */
-#define MAX 999
+const int MAX 999;
 
 typedef struct {
     char ID[5];         // Maks. 4 karakter + '\0' (contoh: L001)
@@ -17,44 +17,104 @@ typedef struct {
     int layanan;        // 1: Cuci Kering, 2: Cuci Setrika, 3: Express
     float berat;        // > 0 kg
     int biayaAkhir;     // Biaya bersih setelah diskon (jika berat > 5 kg)
-    char status[16];    // "Belum Diproses", "Sedang Diproses", "Selesai"
+    char metodePembayaran[6]; //"Tunai" atau "QRIS"
+    char status[16];    // Pada mulanya, akan otomatis terisi "Belum Diproses"
+                        //tetapi status berubah menjadi "Telah Diproses" apabila dilakukan update
 } Transaksi;
 
-Transaksi data[MAX];
-int N = 0;                  // Jumlah transaksi aktif yang tersimpan
-int tanggal[3];             // [0]: hari, [1]: bulan, [2]: tahun
-char namaFileRekap[50];
-int pilihan;
+typedef struct {
+    int hari;
+    int bulan;
+    int tahun;
+} tanggal; 
 
-// Modul Dasbor, Tanggal, & Manajemen File Utama 
-void tampilkanDasboard();
-void generateTanggal(int tanggal[]);
+// Modul Tanggal & Manajemen File Utama 
+void generateTanggal(tanggal Tanggal);
 bool cariFile();
-void generateFile();
 void readFile(Transaksi T[]);
 void simpanData(Transaksi T[], int n);
+void simpanDataStatistik(tanggal Tanggal,
+                int JumlahTransaksi,
+                int JumlahBelumSelesai,
+                float TotalBerat,
+                int JumlahDiskon,
+                int TotalPendapatan,
+                int TotalPendapatanTunai,
+                int TotalPendapatanQRIS);
+/*Procedure untuk menyimpan data tanggal dan statistik rekapitulasi transaksi laundry ke dalam file data_laundry.txt dengan format teks yang telah ditentukan, 
+serta mengakhiri akses file setelah proses penulisan selesai*/
+/*IS: Parameter Tanggal berisi informasi tanggal rekapitulasi, sedangkan parameter lainnya berisi data statistik transaksi laundry yang akan disimpan*/
+/*FS: Data tanggal dan statistik rekapitulasi transaksi laundry tersimpan dalam file data_laundry.txt dan file telah ditutup. 
+Jika file gagal dibuka, procedure dihentikan tanpa melakukan penulisan data*/
 
 // Modul Pengatur Alur Menu 
 void menuUtama();
+//Procedure untuk menampilkan menu utama berupa tabel data transaksi laundry berdasarkan array of transaksi sebanyak n elemen
+//IS: Array T berisi data transaksi laundry dan n menyatakan jumlah data transaksi yang tersimpan
+//FS: Tabel seluruh data transaksi laundry ditampilkan pada layar
 void tambahTransaksi();
 void editTransaksi();
 void updateStatus();
 void sortLayanan();
 void sortStatus();
 void rekapTransaksi();
-void exitProgram();
+void exitProgram(tanggal Tanggal,
+                int JumlahTransaksi,
+                int JumlahBelumSelesai,
+                float TotalBerat,
+                int JumlahDiskon,
+                int TotalPendapatan,
+                int TotalPendapatanTunai,
+                int TotalPendapatanQRIS,
+                Transaksi T[],
+                int n);
+/*Procedure untuk menyimpan data rekapitulasi transaksi dengan memanggil modul simpanDataStatistik
+dan seluruh data transaksi laundry dengan memanggil modul simpanData ke dalam file, 
+kemudian menampilkan pesan terima kasih sebagai penanda bahwa pengguna telah keluar dari aplikasi*/
+/*IS: Parameter Tanggal berisi tanggal rekapitulasi, parameter jumlah transaksi, jumlah transaksi belum selesai, total berat, jumlah diskon, 
+    total pendapatan, total pendapatan tunai, dan total pendapatan QRIS berisi informasi rekapitulasi transaksi. Array data berisi data transaksi laundry dan N menyatakan jumlah transaksi yang tersimpan*/
+/*FS: Data rekapitulasi dan seluruh data transaksi berhasil disimpan ke dalam file, kemudian pesan terima kasih ditampilkan pada layar*/
+
+//Modul Menampilkan Informasi kepada Pengguna
+void informasiPilihanMenuEdit();
+//Procedure untuk menampilkan informasi pilihan data transaksi yang dapat diedit, yaitu Nama Pelanggan, Nomor Telepon, Jenis Layanan, Berat Cucian, dan Metode Pembayaran
+//IS: Program telah berjalan dan siap menampilkan informasi pilihan data yang ingin diedit
+//Informasi pilihan data yang dapat diedit ditampilkan pada layar
+void informasiJenisLayanan();
+//Procedure untuk menampilkan informasi pilihan jenis layanan laundry, yaitu Cuci Kering, Cuci Setrika, dan Express
+//IS: Program telah berjalan dan siap menampilkan informasi jenis layanan
+//FS: nformasi pilihan jenis layanan laundry ditampilkan pada layar
+void infromasiMetodePembayaran();
+//Procedure untuk menampilkan informasi pilihan metode pembayaran, yaitu Tunai dan QRIS
+//IS: Program telah berjalan dan siap menampilkan informasi metode pembayaran
+//FS: Informasi pilihan metode pembayaran ditampilkan pada layar
 
 // Modul Input, ID, & Validasi
-void showHeaderTabel();
 char* generateID(int n);
-void inputDataPelanggan(char nama[], char noTlpn[], int *jenisLayanan, float *berat);
+//Fungsi untuk mengembalikan ID transaksi laundry dalam bentuk string dengan format huruf L diikuti tiga digit angka berdasarkan jumlah transaksi
+bool validID(char PilihID[100]);
+//Fungsi untuk mengembalikan nilai true jika ID transaksi memenuhi format satu huruf kapital L diikuti tiga digit angka, 
+//serta false jika tidak memenuhi format tersebut
+void inputPilihanMenu(int *PilihanMenu);
+//Procedure untuk menerima input pilihan menu dari pengguna dan melakukan validasi agar input berupa bilangan bulat antara 1 sampai 8
+//IS: Variabel Menu telah dialokasikan untuk menampung pilihan menu pengguna
+//FS: Nilai pilihan menu yang valid (1–8) tersimpan pada variabel Menu
+bool valiPilihanMenu(int keberhasilanInput, int PilihanMenu);
+//Fungsi untuk mengembalikan nilai true jika input berhasil dibaca dan pilihan menu berada pada rentang 1 sampai 8
+// serta false jika tidak memenuhi ketentuan tersebut
+void inputDataPelanggan(char nama[], char noTlpn[], int *jenisLayanan, float *berat, int *metodePembayaran);
 bool validNama(char nama[]);
 bool validLayanan(int kodeLayanan);
 bool validBerat(float berat);
+bool validPembayaran(int kodePembayaran);
+//Fungsi untuk mengembalikan nilai true jika input berhasil dibaca dan kode pembayaran bernilai 1 atau 2, 
+//serta false jika tidak memenuhi ketentuan tersebut
 
 // Modul Layanan & Perhitungan Biaya
 const char* getNamaLayanan(int kodeLayanan);
 int getTarifLayanan(int kodeLayanan);
+char* getMetodePembayaran(int kodePembayaran);
+//Fungsi untuk mengembalikan string metode pembayaran berdasarkan kode pembayaran, yaitu "Tunai" untuk kode 1 dan "QRIS" untuk kode 2
 int biayaAwal(float berat, int tarif);
 int biayaAkhir(float berat, int biayaAwal);
 
@@ -63,19 +123,65 @@ int jumlahTransaksi(int n);
 float hitungTotalBerat(Transaksi T[], int n);
 int hitungTransaksiDiskon(Transaksi T[], int n);
 int hitungPendapatan(Transaksi T[], int n);
+//Fungsi untuk mengembalikan total pendapatan dari seluruh transaksi 
+// berdasarkan penjumlahan atribut biayaAkhir pada setiap elemen array T
+int hitungPendapatanTunai(Transaksi T[], int n);
+//Fungsi untuk mengembalikan total pendapatan dari seluruh transaksi yang menggunakan metode pembayaran Tunai 
+// berdasarkan penjumlahan atribut biayaAkhir pada setiap transaksi yang memenuhi kriteria
+int hitungPendapatanQRIS(Transaksi T[], int n);
+//Fungsi untuk mengembalikan total pendapatan dari seluruh transaksi yang menggunakan metode pembayaran QRIS 
+// berdasarkan penjumlahan atribut biayaAkhir pada setiap transaksi yang memenuhi kriteria
 
-// Modul Tampilan Laporan
+// Modul Tampilan Antarmuka
+void showHeaderTabel();
+//Procedure untuk menampilkan header tabel data transaksi laundry yang terdiri atas ID, Nama, Nomor Telepon, Layanan, Berat, Biaya, Metode Pembayaran, dan Status
+//IS: Program telah berjalan dan siap menampilkan header tabel
+//FS: Header tabel data transaksi laundry ditampilkan pada layar  
+void tampilkanDasboard(int *pilihanMenu);
+//Procedure untuk menampilkan dashboard ESN'S LAUNDRY beserta pilihan menu utama dan memanggil procedure inputPilihanMenu untuk menerima pilihan menu dari pengguna
+//IS: Program telah berjalan dan variabel pilihanMenu telah dialokasikan untuk menampung pilihan menu pengguna
+//FS: Dashboard dan pilihan menu ditampilkan pada layar serta pilihan menu yang valid tersimpan pada variabel pilihanMenu
 void printTransaksi(Transaksi T[], int n);
+//Procedure untuk menampilkan seluruh data transaksi laundry dalam bentuk tabel, 
+// meliputi ID, nama pelanggan, nomor telepon, jenis layanan, berat cucian, biaya akhir, metode pembayaran, dan status transaksi dengan pengaturan jarak antarkolom
+//IS: Array T berisi data transaksi laundry dan banyakData menyatakan jumlah data transaksi yang akan ditampilkan
+//FS: Seluruh data transaksi laundry ditampilkan pada layar dalam bentuk tabel dengan format kolom yang telah disesuaikan
 void printLayanan(Transaksi T[], int n, int kodeLayanan);
-void printRekap(Transaksi T[], int n);
-void printStatus(Transaksi T[], int n);
-
+//Procedure untuk menampilkan data transaksi laundry berdasarkan jenis layanan yang dipilih pengguna, yaitu Cuci Kering, Cuci Setrika, atau Express, 
+//dalam bentuk tabel yang memuat seluruh atribut transaksi
+//IS: Array T berisi data transaksi laundry, n menyatakan jumlah data transaksi yang akan diperiksa, dan kodeLayanan berisi kode jenis layanan yang akan ditampilkan (1–3)
+//FS: Seluruh data transaksi dengan jenis layanan yang sesuai dengan pilihan pengguna ditampilkan pada layar dalam bentuk tabel dengan format kolom yang telah disesuaikan
+void printRekap(tanggal Tanggal,
+                int JumlahTransaksi,
+                int JumlahTransaksiBelumSelesai,
+                float TotalBerat,
+                int JumlahTransaksiDiskon,
+                int TotalPendapatan,
+                int TotalPendapatanTunai,
+                int TotalPendapatanQRIS);
+/*Procedure untuk menampilkan laporan rekapitulasi transaksi laundry berdasarkan tanggal tertentu, meliputi jumlah transaksi, jumlah transaksi yang belum selesai, 
+total berat cucian, jumlah transaksi yang mendapatkan diskon, total pendapatan, total pendapatan tunai, dan total pendapatan QRIS*/
+/*IS: Parameter Tanggal berisi informasi tanggal rekapitulasi, sedangkan parameter lainnya berisi data hasil perhitungan rekapitulasi transaksi laundry*/
+/*FS: Laporan rekapitulasi transaksi laundry berdasarkan tanggal yang ditentukan ditampilkan pada layar*/
+void printTransaksiBelumDiproses(Transaksi T[], int n);
+//Procedure untuk menampilkan data transaksi laundry yang memiliki status "Belum Diproses" dalam bentuk tabel, 
+//meliputi ID, nama pelanggan, nomor telepon, jenis layanan, berat cucian, biaya akhir, metode pembayaran, dan status transaksi
+//IS: Array T berisi data transaksi laundry dan banyakData menyatakan jumlah data transaksi yang akan diperiksa
+//FS: Seluruh data transaksi dengan status "Belum Diproses" ditampilkan pada layar dalam bentuk tabel dengan format kolom yang telah disesuaikan
 
 /* =========================================================================
    ALGORITMA UTAMA (MAIN PROGRAM)
    ========================================================================= */
 int main() {
-    N = 0;
+    int N;
+    Transaksi data[MAX];
+    tanggal date;
+    int jumlahTransaksi;
+    int jumlahTransaksiBelumSelesai;
+    int jumlahTransaksiDiskon;
+    int totalPendapatan;
+    int totalPendapatanTunai;
+    int totalPendapatanQRIS;
 
     // 1. Sinkronisasi tanggal sistem saat aplikasi dijalankan
     generateTanggal(tanggal);
