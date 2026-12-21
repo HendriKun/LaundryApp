@@ -24,7 +24,6 @@ char namaFileRekap[50];
 int pilihan;
 
 //Deklarasi Modular
-bool validNama(const char nama[]);
 bool validLayanan(int kodeLayanan);
 bool validBerat(float berat);
 int getTarifLayanan(int kodeLayanan);
@@ -46,7 +45,7 @@ int main(){
         printf("Biaya awal: %d\n", biayaAwalCucian);
         printf("Biaya akhir: %d\n", biayaAkhirCucian);
     } else {
-        printf("Input tidak valid.\n");
+        printf("Input berat/ kode layanan tidak valid.\n");
     }
 }
 
