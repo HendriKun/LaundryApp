@@ -63,10 +63,8 @@ void tambahTransaksi(int *n, Transaksi T[]);
 // IS: Array T berisi data transaksi laundry dan n menyatakan jumlah data transaksi yang tersimpan
 // FS: Transaksi baru berhasil ditambahkan ke dalam array T dan disimpan ke dalam file data_laundry.txt
 
-void editTransaksi();
-// Procedure untuk mengedit data transaksi yang telah tersimpan dalam array of transaksi dan menyimpannya ke dalam file data_laundry.txt
-// IS: Array T berisi data transaksi laundry dan n menyatakan jumlah data transaksi yang tersimpan
-// FS: Data transaksi berhasil diedit dan disimpan ke dalam file data_laundry.txt
+void editTransaksi(Transaksi T[], int n, Tanggal tanggalAktif);
+// Procedure untuk mengubah data tertentu dari transaksi yang dipilih dan menyimpannya ke dalam file
 
 void updateStatus(Transaksi T[], int n, Tanggal tanggalAktif);
 // Procedure untuk memperbarui status transaksi yang telah tersimpan dalam array of transaksi dan menyimpannya ke dalam file data_laundry.txt
@@ -272,7 +270,7 @@ int main()
         }
         else if (pilihan == 3)
         {
-            editTransaksi(); // Edit Data Transaksi & simpan ke data_laundry.txt break;
+            editTransaksi(data, N, date);
         }
         else if (pilihan == 4)
         {
@@ -291,10 +289,10 @@ int main()
         {
             rekapTransaksi(data, N, date); // Rekapitulasi Transaksi di layar break;
         }
-        // else if (pilihan == 8)
-        // {
-            // exitProgram(date, data, N);
-        // }
+        else if (pilihan == 8)
+        {
+            exitProgram(date, data, N);
+        }
     } while (pilihan != 8);
 
     return 0;
@@ -642,26 +640,129 @@ void tambahTransaksi(int *n, Transaksi T[])
 
     printf("~~~~ TRANSAKSI BERHASIL DITAMBAHKAN ~~~~\n");
 }
-void editTransaksi() 
+void editTransaksi(Transaksi T[], int n, Tanggal tanggalAktif)
 {
-    // Procedure untuk mengedit data transaksi yang telah tersimpan dalam array of transaksi dan menyimpannya ke dalam file data_laundry.txt
-    // IS: Array T berisi data transaksi laundry dan n menyatakan jumlah data transaksi yang tersimpan
-    // FS: Data transaksi berhasil diedit dan disimpan ke dalam file data_laundry.txt
-
     printf("~~~~ EDIT DATA TRANSAKSI ~~~~\n");
     char ID[100];
+    char inputPilihan[32];
+    char karakterTambahan;
     int pilihanEdit;
+    int indeks = -1;
+    Transaksi transaksiLama;
+    Transaksi transaksiDiedit;
 
     inputID(ID);
-    informasiPilihanMenuEdit();
-    printf("PILIH DATA YANG INGIN DIEDIT (1-5) = ");
-    scanf("%d", &pilihanEdit);
-    if (pilihanEdit < 1 || pilihanEdit > 5) {
-        printf("*pilihan data harus diisi 1, 2, 3, 4, atau 5\n");
+
+    for (int i = 0; i < n; i++)
+    {
+        if (strcmp(T[i].ID, ID) == 0)
+        {
+            indeks = i;
+            break;
+        }
+    }
+
+    if (indeks == -1)
+    {
+        printf("Transaksi dengan ID %s tidak ditemukan.\n", ID);
         return;
     }
-    informasiMetodePembayaran();
 
+    informasiPilihanMenuEdit();
+    printf("PILIH DATA YANG INGIN DIEDIT (1-5) = ");
+    if (fgets(inputPilihan, sizeof(inputPilihan), stdin) == NULL ||
+        sscanf(inputPilihan, " %d %c", &pilihanEdit, &karakterTambahan) != 1 ||
+        pilihanEdit < 1 || pilihanEdit > 5)
+    {
+        printf("*pilihan data harus diisi angka 1, 2, 3, 4, atau 5.\n");
+        return;
+    }
+
+    transaksiLama = T[indeks];
+    transaksiDiedit = transaksiLama;
+
+    if (pilihanEdit == 1)
+    {
+        inputNamaPelanggan(transaksiDiedit.nama);
+    }
+    else if (pilihanEdit == 2)
+    {
+        inputNomorTelepon(transaksiDiedit.noTlpn);
+    }
+    else if (pilihanEdit == 3)
+    {
+        int jenisLayanan, kodeLayanan;
+        inputJenisLayanan(&jenisLayanan, &kodeLayanan);
+        strcpy(transaksiDiedit.layanan, getNamaLayanan(kodeLayanan));
+    }
+    else if (pilihanEdit == 4)
+    {
+        inputBeratCucian(&transaksiDiedit.berat);
+    }
+    else
+    {
+        char inputMetode[32];
+        char karakterMetode;
+        int metodePembayaran;
+        bool validasi = false;
+
+        while (!validasi)
+        {
+            informasiMetodePembayaran();
+            printf("PILIH METODE PEMBAYARAN (1-2) = ");
+
+            if (fgets(inputMetode, sizeof(inputMetode), stdin) == NULL)
+            {
+                fprintf(stderr, "Gagal membaca input metode pembayaran.\n");
+                return;
+            }
+
+            if (sscanf(inputMetode, " %d %c", &metodePembayaran, &karakterMetode) == 1 &&
+                validPembayaran(1, metodePembayaran))
+            {
+                strcpy(transaksiDiedit.metodePembayaran, getMetodePembayaran(metodePembayaran));
+                validasi = true;
+            }
+            else
+            {
+                printf("*pilihan metode pembayaran hanya 1 atau 2.\n");
+            }
+        }
+    }
+
+    if (pilihanEdit == 3 || pilihanEdit == 4)
+    {
+        int kodeLayanan;
+
+        for (kodeLayanan = 1; kodeLayanan <= 3; kodeLayanan++)
+        {
+            if (strcmp(transaksiDiedit.layanan, getNamaLayanan(kodeLayanan)) == 0)
+            {
+                break;
+            }
+        }
+
+        if (kodeLayanan > 3)
+        {
+            printf("Jenis layanan transaksi tidak valid; data tidak diubah.\n");
+            return;
+        }
+
+        transaksiDiedit.biayaAkhir = biayaAkhir(
+            transaksiDiedit.berat,
+            biayaAwal(transaksiDiedit.berat, getTarifLayanan(kodeLayanan)));
+    }
+
+    T[indeks] = transaksiDiedit;
+
+    if (!simpanData(T, n, tanggalAktif))
+    {
+        T[indeks] = transaksiLama;
+        printf("Perubahan transaksi gagal disimpan.\n");
+        return;
+    }
+
+    printf("Data transaksi %s berhasil diperbarui.\n", T[indeks].ID);
 }
 
 void updateStatus(Transaksi T[], int n, Tanggal tanggalAktif)
@@ -753,7 +854,7 @@ void sortLayanan(Transaksi T[], int n)
         return;
     }
 
-    // printf("\n=== TRANSAKSI %s ===\n", getNamaLayanan(pilihan));
+    printf("\n=== TRANSAKSI %s ===\n", getNamaLayanan(pilihan));
 
     showHeaderTabel();
     printLayanan(T, n, pilihan);
@@ -951,14 +1052,30 @@ void inputPilihanMenu(int *PilihanMenu)
     {
         printf("Pilih Menu (1-8): ");
         hasilScan = scanf("%d", PilihanMenu);
+
+        if (hasilScan == 1)
+        {
+            int karakterBuffer;
+            while ((karakterBuffer = getchar()) != '\n' && karakterBuffer != EOF)
+            {
+                if (karakterBuffer != ' ' && karakterBuffer != '\t')
+                {
+                    hasilScan = 0;
+                }
+            }
+        }
+        else
+        {
+            while ((karakterBuffer = getchar()) != '\n' && karakterBuffer != EOF)
+                ;
+        }
+
         validasi = validasiPilihanMenu(hasilScan, hasilScan == 1 ? *PilihanMenu : 0);
 
         if (!validasi)
         {
             if (hasilScan != 1)
             {
-                while ((karakterBuffer = getchar()) != '\n' && karakterBuffer != EOF)
-                    ;
                 printf("\033[2K"); // menghapus pesan kesalahan yang sebelumnya ada, jika tidak ada ini, akan muncul output "input harus berupa angka! ai 8!"
                 printf("*input harus berupa angka!\n");
             }
@@ -972,8 +1089,6 @@ void inputPilihanMenu(int *PilihanMenu)
         }
         else
         {
-            while ((karakterBuffer = getchar()) != '\n' && karakterBuffer != EOF)
-                ;
             printf("\033[2B\r"); // jika input telah berhasil, kursor berpindah ke paling bawah sehingga tidak akan memengaruhi tampilan selanjutnya
         }
     }
